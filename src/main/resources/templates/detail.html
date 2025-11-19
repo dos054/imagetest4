@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>상품 상세</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+
+    .product-container {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      background-color: white;
+      padding: 20px;
+      margin-bottom: 30px;
+    }
+
+    .product-image {
+      width: 250px;
+      height: auto;
+      flex-shrink: 0;
+    }
+
+    .product-info {
+      flex: 1;
+      border: 3px solid #e63946;
+      padding: 20px;
+      border-radius: 5px;
+    }
+
+    .product-name {
+      color: #333;
+      font-size: 18px;
+      font-weight: bold;
+      margin: 0 0 15px 0;
+      line-height: 1.4;
+    }
+
+    .price-range {
+      font-size: 16px;
+      color: #333;
+      margin: 10px 0;
+    }
+
+    .rating {
+      color: #ff9900;
+      font-size: 14px;
+      margin: 8px 0;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      margin: 8px 0;
+      font-size: 14px;
+    }
+
+    .info-label {
+      color: #999;
+      margin-right: 10px;
+      min-width: 60px;
+    }
+
+    .info-value {
+      color: #ff6b00;
+      font-weight: bold;
+    }
+
+    .search-form {
+      margin-top: 20px;
+      padding-top: 15px;
+      border-top: 1px solid #eee;
+    }
+
+    /* 유사 상품 섹션 */
+    .similar-section {
+      max-width: 900px;
+      margin: 0 auto;
+      background-color: white;
+      padding: 20px;
+    }
+
+    .similar-title {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .similar-products {
+      display: flex;
+      gap: 15px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+    }
+
+    .similar-item {
+      min-width: 160px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .similar-item:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .similar-image {
+      width: 140px;
+      height: 140px;
+      object-fit: cover;
+      border-radius: 5px;
+      margin-bottom: 10px;
+    }
+
+    .similar-name {
+      font-size: 13px;
+      color: #333;
+      margin: 5px 0;
+      height: 32px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .similar-price {
+      font-size: 14px;
+      font-weight: bold;
+      color: #e63946;
+      margin: 5px 0;
+    }
+
+    .similar-meta {
+      font-size: 12px;
+      color: #666;
+    }
+
+    .similarity-badge {
+      display: inline-block;
+      background-color: #ff6b00;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+<h1>상품 상세</h1>
+
+<!-- 메인 상품 -->
+<div class="product-container">
+  <img th:src="@{/product/image/{id}(id=${product.id})}"
+       class="product-image"
+       alt="상품 이미지">
+
+  <div class="product-info">
+    <h2 class="product-name" th:text="${product.productName}"></h2>
+
+    <p class="price-range">
+      <span th:text="${product.priceMin} + '원 ~ ' + ${product.priceMax} + '원'"></span>
+    </p>
+
+    <div class="info-row" th:if="${monthMinPrice != null}">
+      <span class="info-label">1개월 최저가</span>
+      <span class="info-value" th:text="${#numbers.formatInteger(monthMinPrice, 0, 'COMMA')} + '원'"></span>
+    </div>
+
+    <div class="info-row" th:if="${monthMaxPrice != null}">
+      <span class="info-label">1개월 최고가</span>
+      <span class="info-value" th:text="${#numbers.formatInteger(monthMaxPrice, 0, 'COMMA')} + '원'"></span>
+    </div>
+
+    <div class="info-row">
+      <span class="info-label">상품코드</span>
+      <span class="info-value" th:text="${product.pcode}"></span>
+    </div>
+
+    <div class="search-form">
+      <form action="/product/search" method="get">
+        <input type="text" name="id" placeholder="상품 ID를 입력하세요">
+        <button type="submit">검색</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- 유사 상품 섹션 -->
+<div class="similar-section" th:if="${similarProducts != null and !similarProducts.isEmpty()}">
+  <h2 class="similar-title">🔍 비슷한 상품 (AI 추천)</h2>
+  
+  <div class="similar-products">
+    <div class="similar-item" th:each="similar : ${similarProducts}" 
+         th:onclick="'location.href=\'/product/detail?id=' + ${similar.id} + '\''">
+      
+      <img th:src="@{/product/image/{id}(id=${similar.id})}" 
+           class="similar-image" 
+           th:alt="${similar.productName}">
+      
+      <div class="similar-name" th:text="${similar.productName}"></div>
+      
+      <div class="similar-price" 
+           th:text="${similar.priceMin} + '원'"></div>
+      
+      <span class="similarity-badge" 
+            th:if="${similar.similarity != null}"
+            th:text="'유사도 ' + ${#numbers.formatDecimal(similar.similarity * 100, 1, 0)} + '%'"></span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

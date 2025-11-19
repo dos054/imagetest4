@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>상품 목록</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background-color: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #333;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .product-list {
+      list-style: none;
+      padding: 0;
+    }
+    .product-item {
+      padding: 15px;
+      margin: 10px 0;
+      background-color: #f9f9f9;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      transition: background-color 0.3s;
+    }
+    .product-item:hover {
+      background-color: #e8f4f8;
+    }
+    .product-link {
+      text-decoration: none;
+      color: #0066cc;
+      font-size: 18px;
+      display: block;
+    }
+    .product-link:hover {
+      color: #004499;
+    }
+    .product-info {
+      color: #666;
+      font-size: 14px;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <a href="/graph" style="float: right; margin-bottom: 10px; padding: 10px 20px; background-color: #0066cc; color: white; text-decoration: none; border-radius: 5px;">📊 그래프 보기</a>
+  <h1>🛍️ 상품 목록</h1>
+
+  <ul class="product-list">
+    <li class="product-item" th:each="product : ${products}">
+      <a th:href="@{/product/{id}(id=${product.id})}" class="product-link">
+        <strong th:text="'ID: ' + ${product.id}"></strong> -
+        <span th:text="${product.productName}"></span>
+      </a>
+      <div class="product-info">
+        가격: <span th:text="${product.priceMin} + '원 ~ ' + ${product.priceMax} + '원'"></span>
+      </div>
+    </li>
+  </ul>
+</div>
+</body>
+</html>

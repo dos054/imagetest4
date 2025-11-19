@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>가격 히스토그램</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .chart-container { width: 80%; margin: 40px auto; }
+        h1 { text-align: center; }
+        a { display: block; text-align: center; margin: 20px; }
+    </style>
+</head>
+<body>
+    <a href="/">← 메인으로</a>
+    <h1>가격 분포 히스토그램</h1>
+    
+    <div class="chart-container">
+        <h2>최저가 분포</h2>
+        <canvas id="minPriceChart"></canvas>
+    </div>
+    
+    <div class="chart-container">
+        <h2>최고가 분포</h2>
+        <canvas id="maxPriceChart"></canvas>
+    </div>
+
+    <script th:inline="javascript">
+        const minLabels = /*[[${minLabels}]]*/ [];
+        const minCounts = /*[[${minCounts}]]*/ [];
+        const maxLabels = /*[[${maxLabels}]]*/ [];
+        const maxCounts = /*[[${maxCounts}]]*/ [];
+        
+        new Chart(document.getElementById('minPriceChart'), {
+            type: 'bar',
+            data: {
+                labels: minLabels,
+                datasets: [{
+                    label: '최저가',
+                    data: minCounts,
+                    backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true, title: { display: true, text: '상품 수' } },
+                    x: { title: { display: true, text: '가격대 (원)' } }
+                }
+            }
+        });
+        
+        new Chart(document.getElementById('maxPriceChart'), {
+            type: 'bar',
+            data: {
+                labels: maxLabels,
+                datasets: [{
+                    label: '최고가',
+                    data: maxCounts,
+                    backgroundColor: 'rgba(255, 99, 132, 0.7)',
+                    borderColor: 'rgba(255, 99, 132, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true, title: { display: true, text: '상품 수' } },
+                    x: { title: { display: true, text: '가격대 (원)' } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
